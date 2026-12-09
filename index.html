@@ -420,7 +420,7 @@ document.getElementById("draftReply").addEventListener("click",()=>{
  document.getElementById("replyResult").style.display="block";
 
  toast("Sample reply prepared. AI connection required for contextual replies.");
-})
+});
  async function testSupabase() {
   const { data, error } = await supabase
     .from("employees")
@@ -447,7 +447,8 @@ const SUPABASE_KEY = "sb_publishable_DjRSQFf62VmCwmXcfUQEOg_9yE30UQh";
 const supabase = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
-)async function testSupabase() {
+);
+ async function testSupabase() {
   const { data, error } = await supabase
     .from("employees")
     .select("*")
