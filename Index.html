@@ -1,0 +1,426 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI YouTube Studio Pro</title>
+<style>
+:root{--bg:#090d18;--panel:#111827;--line:#263349;--muted:#91a0b8;--text:#eef2ff;--purple:#8b7cff;--green:#42d6a0;--amber:#f6bd60}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 80% -10%,#20204b,transparent 35%),var(--bg);color:var(--text);font:14px/1.5 system-ui,Arial}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{min-height:100vh;display:grid;grid-template-columns:245px 1fr}
+.sidebar{position:sticky;top:0;height:100vh;padding:24px 16px;background:#0d1422;border-right:1px solid var(--line);display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:12px;padding:0 8px 28px}
+.brand-mark{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,#8b7cff,#4d8dff);display:grid;place-items:center;font-size:20px}
+.brand-name{font-weight:900;font-size:16px}
+.brand-sub{font-size:10px;color:var(--muted)}
+.nav-label{font-size:10px;color:#71809a;padding:12px}
+.nav{display:grid;gap:5px}
+.nav button{border:0;background:none;color:#9eabc1;padding:12px;border-radius:10px;text-align:left}
+.nav button.active,.nav button:hover{background:#29245f;color:white}
+.profile{margin-top:auto;border-top:1px solid var(--line);padding-top:16px}
+main{padding:26px;max-width:1500px;width:100%;margin:auto}
+.topbar{display:flex;justify-content:space-between;margin-bottom:28px}
+.crumb{color:var(--muted);font-size:12px}
+.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#f0a6ff,#6e80ff);display:grid;place-items:center;color:#111;font-weight:bold}
+h1{font-size:30px;margin:0}
+.sub{color:var(--muted)}
+.hero{border:1px solid #4840a1;background:linear-gradient(112deg,#29245f,#171d43,#111a2c);border-radius:20px;padding:25px;display:flex;justify-content:space-between;align-items:center}
+.hero h2{font-size:24px}
+.hero p{color:#c0c9e2}
+.hero-art{font-size:65px}
+.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:bold}
+.btn-primary{background:linear-gradient(135deg,#9b8cff,#6d7dff);color:#101329}
+.btn-secondary{background:#1a263a;color:white;border:1px solid #34425b}
+.section-head{display:flex;justify-content:space-between;margin:27px 0 13px}
+.section-head span{font-size:11px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}
+.stat,.panel,.agent-card,.quick{background:#111a29;border:1px solid var(--line);border-radius:15px;padding:17px}
+.stat strong{display:block;font-size:27px;margin-top:12px}
+.stat small,.quick small{color:var(--muted)}
+.grid-two{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}
+.panel-title{display:flex;justify-content:space-between;align-items:center}
+.pill{font-size:10px;padding:5px 8px;border-radius:30px;background:#1c2940;color:#aebbd0}
+.pill.green{color:#6ee7b7}
+.pill.amber{color:#ffd18b}
+.agent-list{display:grid;gap:9px}
+.agent{display:flex;align-items:center;gap:11px;padding:10px;border:1px solid #253249;border-radius:12px;background:#131e30}
+.agent-ico{width:36px;height:36px;display:grid;place-items:center;background:#28294b;border-radius:10px;font-size:18px}
+.agent-info{flex:1}
+.agent-info b{display:block;font-size:12px}
+.agent-info small{color:var(--muted);font-size:10px}
+.state{font-size:10px;color:var(--green)}
+.state.idle{color:var(--amber)}
+.task{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.task p{font-size:11px;color:var(--muted);margin:3px 0}
+.quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
+.quick{text-align:left;color:white}
+.quick span{font-size:23px;display:block;margin-bottom:9px}
+.quick b{font-size:12px}
+.page{display:none}
+.page.active{display:block}
+.page-title{margin-bottom:20px}
+.page-title p{color:var(--muted)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{display:grid;gap:7px;margin-bottom:14px}
+.field label{font-size:12px}
+.field input,.field select,.field textarea{width:100%;border:1px solid #34435c;background:#0c1422;color:white;border-radius:10px;padding:12px}
+.field textarea{min-height:100px}
+.agent-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.agent-card p{color:var(--muted);font-size:12px}
+.notice{padding:13px;border:1px solid #6b5129;background:#302616;border-radius:12px;color:#ffdda0;font-size:12px;margin-bottom:15px}
+.empty{padding:25px;text-align:center;color:var(--muted)}
+.empty b{display:block;color:white;margin:8px}
+.mobile-nav{display:none}
+.toast{position:fixed;left:50%;bottom:25px;transform:translateX(-50%);background:white;color:#111;padding:12px 18px;border-radius:10px;display:none;z-index:30}
+.toast.show{display:block}
+@media(max-width:850px){
+.app{grid-template-columns:1fr}
+.sidebar{display:none}
+main{padding:20px 15px 100px}
+.mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:#0d1524;padding:10px;justify-content:space-around;border-top:1px solid var(--line);z-index:10}
+.mobile-nav button{background:none;border:0;color:#aaa;font-size:11px}
+}
+@media(max-width:600px){
+h1{font-size:24px}
+.stats{grid-template-columns:repeat(2,1fr)}
+.grid-two{grid-template-columns:1fr}
+.quick-grid{grid-template-columns:repeat(2,1fr)}
+.agent-cards{grid-template-columns:1fr}
+.form-grid{grid-template-columns:1fr}
+.hero{padding:18px}
+.hero-art{font-size:40px}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+<aside class="sidebar">
+ <div class="brand">
+  <div class="brand-mark">▶</div>
+  <div><div class="brand-name">STUDIO.AI</div><div class="brand-sub">CREATOR COMMAND</div></div>
+ </div>
+ <div class="nav-label">WORKSPACE</div>
+ <nav class="nav">
+  <button class="active" data-page="dashboard">⌂ Dashboard</button>
+  <button data-page="create">✦ Create Content</button>
+  <button data-page="agents">◈ AI Agents</button>
+  <button data-page="comments">☷ Comment Manager</button>
+  <button data-page="uploads">⇧ Upload & Approval</button>
+  <button data-page="settings">⚙ Settings</button>
+ </nav>
+ <div class="profile">👤 Creator Workspace<br><small>Private account · Demo mode</small></div>
+</aside>
+
+<main>
+ <div class="topbar">
+  <div class="crumb">WORKSPACE / <b id="crumb">DASHBOARD</b></div>
+  <div class="avatar">PJ</div>
+ </div>
+
+<!-- DASHBOARD -->
+<section class="page active" id="dashboard">
+ <h1>Good evening, Creator ✦</h1>
+ <p class="sub">Your content operation, all in one place.</p>
+
+ <div class="hero">
+  <div>
+   <small>YOUR AI PRODUCTION TEAM</small>
+   <h2>Ideas in. Videos out.</h2>
+   <p>Plan, create, review and publish content with your AI-assisted production workflow.</p>
+   <button class="btn btn-primary" data-go="create">+ Start a new project</button>
+  </div>
+  <div class="hero-art">🎬</div>
+ </div>
+
+ <div class="section-head"><h3>Workspace Overview</h3><span>DEMO DATA</span></div>
+ <div class="stats">
+  <div class="stat">Projects<strong id="projectCount">0</strong><small>Created this session</small></div>
+  <div class="stat">Needs Approval<strong>0</strong><small>Waiting for review</small></div>
+  <div class="stat">AI Agents<strong>10</strong><small>Modules configured</small></div>
+  <div class="stat">Published<strong>0</strong><small>Not connected</small></div>
+ </div>
+
+ <div class="section-head"><h3>Production Overview</h3></div>
+ <div class="grid-two">
+  <div class="panel">
+   <div class="panel-title"><h3>AI Agent Activity</h3><span class="pill green">UI READY</span></div>
+   <div class="agent-list" id="miniAgents"></div>
+  </div>
+  <div class="panel">
+   <h3>Approval Center</h3>
+   <div class="empty">🛡️<b>Nothing awaiting approval</b>Your videos will appear here when ready.</div>
+  </div>
+ </div>
+
+ <div class="section-head"><h3>Quick Actions</h3></div>
+ <div class="quick-grid">
+  <button class="quick" data-go="create"><span>✍️</span><b>New Script</b><small>Start content brief</small></button>
+  <button class="quick" data-go="agents"><span>🤖</span><b>Agent Team</b><small>View all modules</small></button>
+  <button class="quick" data-go="comments"><span>💬</span><b>Comments</b><small>Reply workflow</small></button>
+  <button class="quick" data-go="uploads"><span>🚀</span><b>Upload Center</b><small>Review before publish</small></button>
+ </div>
+</section>
+
+<!-- CREATE CONTENT -->
+<section class="page" id="create">
+ <div class="page-title">
+  <h1>Create Content</h1>
+  <p>Start a new project for your AI production workflow.</p>
+ </div>
+ <div class="notice">Demo mode: project briefs are saved locally. Real AI generation needs an API-connected backend.</div>
+ <div class="panel">
+  <form id="projectForm">
+   <div class="field">
+    <label>Video Topic *</label>
+    <input id="topic" required placeholder="Enter your video topic">
+   </div>
+   <div class="form-grid">
+    <div class="field">
+     <label>Content Format</label>
+     <select id="format">
+      <option>Long Video (8-12 min)</option>
+      <option>YouTube Short (under 60 sec)</option>
+     </select>
+    </div>
+    <div class="field">
+     <label>Language</label>
+     <select id="language">
+      <option>English</option>
+      <option>Telugu</option>
+      <option>Hinglish</option>
+     </select>
+    </div>
+   </div>
+   <div class="field">
+    <label>Channel Niche</label>
+    <input id="niche" placeholder="Gaming, technology, education...">
+   </div>
+   <div class="field">
+    <label>Extra Instructions</label>
+    <textarea id="notes" placeholder="Audience, tone, key points..."></textarea>
+   </div>
+   <button class="btn btn-primary">Create Project Brief →</button>
+  </form>
+ </div>
+ <div class="section-head"><h3>Your Projects</h3></div>
+ <div id="projectList" class="panel empty">Your projects will appear here.</div>
+</section>
+
+<!-- AGENTS -->
+<section class="page" id="agents">
+ <h1>AI Agent Team</h1>
+ <p class="sub">Ten specialist roles in your content workflow.</p>
+ <div class="notice">Agent cards are workflow modules. Live AI services need backend connections.</div>
+ <div class="agent-cards" id="allAgents"></div>
+</section>
+
+<!-- COMMENTS -->
+<section class="page" id="comments">
+ <h1>Comment Manager</h1>
+ <p class="sub">Prepare and review audience replies.</p>
+ <div class="notice">Live YouTube comments need YouTube OAuth and Data API access.</div>
+ <div class="panel">
+  <div class="field">
+   <label>Paste Viewer Comment</label>
+   <textarea id="commentText" placeholder="Paste a comment here..."></textarea>
+  </div>
+  <div class="field">
+   <label>Reply Tone</label>
+   <select id="replyTone">
+    <option>Friendly and helpful</option>
+    <option>Professional</option>
+    <option>Short and casual</option>
+   </select>
+  </div>
+  <button class="btn btn-primary" id="draftReply">Prepare Reply</button>
+  <div id="replyResult" style="display:none;margin-top:15px">
+   <div class="field">
+    <label>Reply Draft — Edit Before Posting</label>
+    <textarea id="replyDraft"></textarea>
+   </div>
+   <span class="pill amber">MANUAL REVIEW REQUIRED</span>
+  </div>
+ </div>
+</section>
+
+<!-- UPLOADS -->
+<section class="page" id="uploads">
+ <h1>Upload & Approval</h1>
+ <p class="sub">You stay in control. No publishing without your approval.</p>
+ <div class="notice">Actual YouTube publishing requires a secure backend and YouTube OAuth. Publishing is disabled in demo mode.</div>
+ <div class="panel">
+  <h3>Approval Queue</h3>
+  <div class="empty">🛡️<b>No videos awaiting approval</b>Finished videos will appear here when connected.</div>
+ </div>
+ <div class="section-head"><h3>Publishing Modes</h3></div>
+ <div class="grid-two">
+  <div class="panel"><h3>Manual Upload</h3><p class="sub">You upload the final video yourself.</p><span class="pill green">Creator controlled</span></div>
+  <div class="panel"><h3>Scheduled Upload</h3><p class="sub">Backend schedules approved videos.</p><span class="pill amber">Backend required</span></div>
+ </div>
+</section>
+
+<!-- SETTINGS -->
+<section class="page" id="settings">
+ <h1>Settings & Security</h1>
+ <p class="sub">Manage connected services.</p>
+ <div class="notice">Never put API keys, passwords or OAuth secrets inside this HTML file.</div>
+ <div class="panel">
+  <div class="task">🔐 Account Authentication — <span class="pill amber">Not configured</span></div>
+  <div class="task">📱 Passkey / Biometrics — <span class="pill amber">Not configured</span></div>
+  <div class="task">▶️ YouTube Connection — <span class="pill amber">Not connected</span></div>
+  <div class="task">🧠 AI Provider — <span class="pill amber">Not connected</span></div>
+  <div class="task">©️ Copyright Review — <span class="pill amber">Not connected</span></div>
+ </div>
+</section>
+</main>
+</div>
+
+<!-- MOBILE NAVIGATION -->
+<nav class="mobile-nav">
+ <button class="active" data-page="dashboard">⌂ Home</button>
+ <button data-page="create">✦ Create</button>
+ <button data-page="agents">◈ Agents</button>
+ <button data-page="uploads">⇧ Uploads</button>
+ <button data-page="settings">⚙ Settings</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const agents=[
+ ["📈","Strategy Agent","Finds niche ideas and plans weekly content calendars."],
+ ["✍️","Script Agent","Creates long videos and Shorts scripts."],
+ ["🎙️","Voice Agent","Prepares narration using licensed voice services."],
+ ["🎬","Video Editor Agent","Coordinates footage, captions and rendering."],
+ ["🖼️","Thumbnail Agent","Creates thumbnail concepts and image prompts."],
+ ["🔎","SEO Agent","Prepares titles, descriptions, tags and chapters."],
+ ["💬","Comment Agent","Classifies comments and drafts replies."],
+ ["©️","Copyright Agent","Checks asset licenses and attribution records."],
+ ["🚀","Upload Agent","Prepares approved publishing workflows."],
+ ["🧠","Manager Agent","Coordinates all agents and requests approval."]
+];
+
+const mini=document.getElementById("miniAgents");
+
+mini.innerHTML=agents.slice(0,5).map(a=>`
+ <div class="agent">
+  <div class="agent-ico">${a[0]}</div>
+  <div class="agent-info"><b>${a[1]}</b><small>${a[2]}</small></div>
+  <span class="state idle">○ Standby</span>
+ </div>
+`).join("");
+
+document.getElementById("allAgents").innerHTML=agents.map(a=>`
+ <article class="agent-card">
+  <div class="agent-ico">${a[0]}</div>
+  <h4>${a[1]}</h4>
+  <p>${a[2]}</p>
+  <span class="state idle">● Waiting for backend connection</span>
+ </article>
+`).join("");
+
+function toast(message){
+ const el=document.getElementById("toast");
+ el.textContent=message;
+ el.classList.add("show");
+ setTimeout(()=>el.classList.remove("show"),2500);
+}
+
+function navigate(page){
+ document.querySelectorAll(".page").forEach(p=>{
+  p.classList.toggle("active",p.id===page);
+ });
+ document.querySelectorAll("[data-page]").forEach(b=>{
+  b.classList.toggle("active",b.dataset.page===page);
+ });
+ document.getElementById("crumb").textContent=page.toUpperCase();
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+document.querySelectorAll("[data-page]").forEach(button=>{
+ button.addEventListener("click",()=>navigate(button.dataset.page));
+});
+
+document.querySelectorAll("[data-go]").forEach(button=>{
+ button.addEventListener("click",()=>navigate(button.dataset.go));
+});
+
+let projects=[];
+
+document.getElementById("projectForm").addEventListener("submit",function(e){
+ e.preventDefault();
+
+ const project={
+  topic:document.getElementById("topic").value.trim(),
+  format:document.getElementById("format").value,
+  language:document.getElementById("language").value,
+  niche:document.getElementById("niche").value.trim(),
+  notes:document.getElementById("notes").value.trim()
+ };
+
+ projects.unshift(project);
+ renderProjects();
+ this.reset();
+ toast("Project saved successfully!");
+ navigate("create");
+});
+
+function escapeHTML(text){
+ return text.replace(/[&<>"']/g,char=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[char]));
+}
+
+function renderProjects(){
+ document.getElementById("projectCount").textContent=projects.length;
+
+ const box=document.getElementById("projectList");
+ box.className="panel";
+
+ box.innerHTML=projects.length
+ ?projects.map(p=>`
+  <div class="task">
+   <div>🎬</div>
+   <div>
+    <b>${escapeHTML(p.topic)}</b>
+    <p>${escapeHTML(p.format)} · ${escapeHTML(p.language)}</p>
+   </div>
+   <span class="pill amber">Brief</span>
+  </div>
+ `).join("")
+ :'<div class="empty">Your projects will appear here.</div>';
+}
+
+document.getElementById("draftReply").addEventListener("click",()=>{
+ const comment=document.getElementById("commentText").value.trim();
+
+ if(!comment){
+  toast("Paste a comment first.");
+  return;
+ }
+
+ const tone=document.getElementById("replyTone").value;
+
+ const replies={
+  "Friendly and helpful":"Thanks for sharing your thoughts! We appreciate you watching. 🙌",
+  "Professional":"Thank you for your feedback. We appreciate your support.",
+  "Short and casual":"Thanks for watching! ❤️"
+ };
+
+ document.getElementById("replyDraft").value=replies[tone];
+ document.getElementById("replyResult").style.display="block";
+
+ toast("Sample reply prepared. AI connection required for contextual replies.");
+});
+</script>
+</body>
+</html>
